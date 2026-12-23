@@ -1,0 +1,1 @@
+window.BV_SIZES={};

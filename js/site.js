@@ -1,0 +1,2 @@
+/* instellingen van deze showroom. kerst: false zet de sneeuw, lampjes en kerstbomen uit na de feestdagen */
+window.SITE={"v": 1, "kerst": true, "mobileScan": true, "accent": "#3b8ff5", "accentRgb": "59,143,245", "name": "DriveWorks", "wa": "31624282842", "mail": "sales@drive-works.nl", "reveal": "lampen", "mist": true, "startAz": 3.6, "plate": "DRIVE WORKS", "sign": ["A2", "Maastricht"], "ring": 3903477, "holo": 10275839, "lineColor": 16777215};

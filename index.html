@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>DriveWorks Maastricht | Stap de garage binnen</title>
+<meta name="description" content="Voorbeeldsite van IBE MOTION voor DriveWorks: loop de garage aan de Postwagenstraat binnen, kies een auto, bekijk hem in 3D en plan een proefrit.">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800;1,900&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script src="js/models/sizes.js?v=1"></script>
+<script src="js/modelload.js?v=1"></script>
+<!-- scan van de Taycan: zet scan:true in js/cars.js en het modelbestand in js/models/ zodra die er is -->
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="logo" href="#showroom" aria-label="DriveWorks"><img src="img/logo.svg" alt="DriveWorks"></a>
+  <nav class="menu" aria-label="Hoofdmenu">
+    <a href="#showroom">Garage</a>
+    <a href="#auto">Deze auto</a>
+    <a href="#aanbod">Aanbod</a>
+    <a href="#diensten">Werkplaats</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn-line top-cta" href="https://wa.me/31624282842" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.3-1.2l-.3-.2-2.7.7.7-2.6-.2-.3A8 8 0 1 1 12 20Z"/></svg><span>06 24 28 28 42</span></a>
+</header>
+
+<main>
+
+<section class="stage" id="showroom" aria-label="3D garage en showroom">
+  <div class="garage" id="garageWrap">
+    <canvas id="garage" aria-label="3D-model van de garage aan de Postwagenstraat, sleep om rond te kijken en tik op een auto"></canvas>
+    <div class="g-head">
+      <p class="kicker">Postwagenstraat 8 · Maastricht</p>
+      <h1><span>Welkom bij</span><strong>DriveWorks</strong></h1>
+      <p class="tag">Loop de garage binnen, kies een auto en bekijk hem van dichtbij.</p>
+    </div>
+    <p class="hint g-hint gone" id="gHint">Sleep om rond te kijken, tik op een auto</p>
+    <div class="g-label" id="gLabel"></div>
+    <div class="g-kerst" id="gKerst"><b>Fijne feestdagen</b><span>Showroom 28 dec t/m 1 jan op afspraak</span></div>
+    <div class="g-panel" id="gPanel" hidden>
+      <p class="kicker" id="gpBrand"></p>
+      <h2 id="gpModel"></h2>
+      <ul class="chips" id="gpChips"></ul>
+      <div class="g-btns">
+        <button class="btn btn-hot" id="gpStart"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg><span>Start motor</span></button>
+        <button class="btn btn-dark" id="gpStudio"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M12 3v18M3 12h18"/></svg><span>Draai hem rond</span></button>
+        <button class="btn btn-dark" id="gpIn"><svg viewBox="0 0 24 24"><path d="M5 20v-7l3-6h6l4 6v7"/><path d="M5 13h13"/></svg><span>Stap in</span></button>
+        <a class="btn btn-gold" id="gpRide" href="#afspraak"><span>Proefrit plannen</span></a>
+      </div>
+      <button class="g-back" id="gpBack">Terug naar het overzicht</button>
+    </div>
+  </div>
+  <div class="fade" id="gFade" aria-hidden="true"></div>
+
+  <canvas id="stage" aria-label="3D-model van de gekozen auto, sleep om te draaien"></canvas>
+  <div class="stage-shade" aria-hidden="true"></div>
+
+  <div class="stage-head">
+    <p class="kicker">DriveWorks · Maastricht</p>
+    <h1><span id="carBrand"></span><strong id="carModel"></strong></h1>
+    <p class="tag" id="carTag"></p>
+    <ul class="chips" id="chips"></ul>
+  </div>
+
+  <button class="arrow arrow-prev" id="prev" aria-label="Vorige auto"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="arrow arrow-next" id="next" aria-label="Volgende auto"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+
+  <div class="tacho" id="tacho" aria-hidden="true">
+    <svg viewBox="0 0 200 200" id="tachoSvg"></svg>
+    <div class="tacho-read"><b id="rpm">0</b><span>toeren</span></div>
+  </div>
+
+  <div class="dock">
+    <div class="drivebar" id="drivebar" hidden>
+      <div class="speedo"><b id="kmh">0</b><span>km/u</span></div>
+      <label class="throttle"><span>Snelheid</span><input type="range" id="speed" min="0" max="100" value="0" step="1" aria-label="Snelheid"></label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-dark" id="btnGarage"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Terug naar de garage</span></button>
+      <button class="btn btn-dark" id="btnStart"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/></svg><span>Start motor</span></button>
+      <button class="btn btn-hot" id="btnRev"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-6"/></svg><span>Geef gas</span></button>
+      <button class="btn btn-dark" id="btnIn"><svg viewBox="0 0 24 24"><path d="M5 20v-7l3-6h6l4 6v7"/><path d="M5 13h13"/></svg><span>Stap in</span></button>
+      <a class="btn btn-gold" href="#afspraak"><span>Plan een proefrit</span></a>
+    </div>
+    <div class="thumbs" id="thumbs" role="tablist" aria-label="Kies een auto"></div>
+  </div>
+
+  <div class="inside" id="inside" hidden>
+    <div class="inside-photos" id="insidePhotos"></div>
+    <div class="inside-bar">
+      <p><span>U zit nu in de</span><b id="insideName"></b></p>
+      <div class="inside-actions">
+        <button class="btn btn-hot" id="btnRevIn"><span>Geef gas</span></button>
+        <button class="btn btn-line" id="btnOut"><span>Stap uit</span></button>
+      </div>
+    </div>
+    <p class="hint hint-in" id="hintIn">Foto's van het interieur van deze auto</p>
+  </div>
+  <div class="fade" id="fade" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="loader on" id="loader" role="status">
+    <div class="ld-logo" aria-hidden="true"><img src="img/logo.svg" alt=""><img class="ld-fill" src="img/logo.svg" alt=""></div>
+    <b class="ld-pct" id="ldPct" aria-hidden="true">0%</b>
+    <p id="ldText" aria-live="polite">De garage wordt gebouwd</p>
+  </div>
+</section>
+
+<section class="trust" aria-label="Waarom DriveWorks"><div><b>33+ auto's op voorraad</b><span>Met zorg geselecteerd, elke dag anders</span></div><div><b>Eigen werkplaats</b><span>APK, beurten, airco, remmen, banden en diagnose</span></div><div><b>High-end detailing</b><span>Coatings en afleverpakketten in eigen huis</span></div><div><b>Specialist</b><span>1.2 PureTech en BMW &amp; MINI distributie</span></div></section>
+
+<section class="car" id="auto">
+  <div class="wrap car-grid">
+    <div class="car-intro">
+      <p class="kicker" id="dEngine"></p>
+      <h2 id="dName"></h2>
+      <p class="lead" id="dTag"></p>
+      <dl class="spec-list" id="dSpecs"></dl>
+      <div class="sound">
+        <p>Hoor hem eerst</p>
+        <div class="sound-btns">
+          <button class="btn btn-dark" data-sound="start"><span>Koude start</span></button>
+          <button class="btn btn-hot" data-sound="rev"><span>Vol gas</span></button>
+        </div>
+        <canvas id="wave" width="600" height="70" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="car-prices">
+      <h3>In het kort</h3>
+      <ul class="prices" id="dPrices"></ul>
+      <a class="more" id="dMore" href="#" target="_blank" rel="noopener">Bekijk de volledige advertentie</a>
+    </div>
+  </div>
+
+  <div class="gallery" id="gallery" aria-label="Foto's van deze auto"></div>
+
+  <div class="wrap">
+    <div class="rent" id="afspraak">
+      <div class="rent-text">
+        <p class="kicker">Proefrit of bezichtiging</p>
+        <h2>De <span id="rName"></span> bekijken?</h2>
+        <p>Stuur een bericht naar <a href="https://wa.me/31624282842" target="_blank" rel="noopener">06 24 28 28 42</a> en u hoort snel of de auto nog beschikbaar is. Uw bericht staat al voor u klaar.</p>
+        <p class="rent-from">Vraagprijs <b id="rFrom"></b></p>
+      </div>
+      <form class="rent-form" id="rentForm">
+        <label>Wat wilt u doen?<select id="rDur"></select></label>
+        <label>Welke dag past u?<input type="date" id="rDate"></label>
+        <div class="rent-preview" id="rPreview" aria-live="polite"></div>
+        <a class="btn btn-wa" id="rSend" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.3-1.2l-.3-.2-2.7.7.7-2.6-.2-.3A8 8 0 1 1 12 20Z"/></svg><span>Stuur bericht via WhatsApp</span></a>
+        <p class="rent-alt">Liever bellen? <a href="tel:+31624282842">06 24 28 28 42</a> of <a href="tel:+31642130156">06 42 13 01 56</a></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="fleet" id="aanbod">
+  <div class="wrap">
+    <p class="kicker">Aanbod</p>
+    <h2>Zes uit de hal.</h2>
+    <p class="lead">Een selectie uit het actuele aanbod, plus de Taycan die in de showroom staat. Elke auto staat in de garage hierboven: loop ernaartoe, draai hem rond en stap in. Het volledige aanbod van ruim dertig auto's vindt u op <a href="https://www.drive-works.nl/aanbod" target="_blank" rel="noopener">drive-works.nl</a>.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="steps diensten" id="diensten">
+  <div class="wrap">
+    <p class="kicker">Meer dan verkoop</p>
+    <h2>Werkplaats, detailing en inruil</h2>
+    <ol>
+      <li><b>01</b><h3>Werkplaats</h3><p>APK, onderhoudsbeurten, airco, remmen, banden en diagnose van storingen. Specialist in de 1.2 PureTech (natte distributieriem) en de distributieketting van BMW en MINI.</p><a class="more" href="https://www.drive-works.nl/werkplaats/werkplaatsafspraak-plannen" target="_blank" rel="noopener">Werkplaatsafspraak plannen</a></li>
+      <li><b>02</b><h3>High-end detailing</h3><p>Lakcorrectie, coatings en afleverpakketten in eigen huis. Elke auto gaat als nieuw de deur uit.</p><a class="more" href="https://www.drive-works.nl/diensten/high-end-detailing" target="_blank" rel="noopener">Bekijk detailing</a></li>
+      <li><b>03</b><h3>Verkopen of inruilen</h3><p>Uw huidige auto inruilen op een auto uit de hal, of verkopen aan DriveWorks. Binnen een dag een voorstel.</p><a class="more" href="https://www.drive-works.nl/diensten/auto-verkopen-of-inruilen-ontdek-uw-inruilwaarde" target="_blank" rel="noopener">Inruilwaarde opvragen</a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="steps" id="zo-werkt-het">
+  <div class="wrap">
+    <p class="kicker">Zo werkt het</p>
+    <h2>In drie stappen bij uw auto</h2>
+    <ol>
+      <li><b>01</b><h3>Kies uw auto</h3><p>Loop de garage binnen, bekijk de auto in 3D en kijk rond in het interieur.</p></li>
+      <li><b>02</b><h3>Stuur een appje</h3><p>Eén WhatsApp naar 06 24 28 28 42 met de dag die u past. U krijgt snel antwoord.</p></li>
+      <li><b>03</b><h3>Kom langs in Maastricht</h3><p>De auto staat voor u klaar aan de Postwagenstraat 8, vlak bij de A2.</p></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="contact">
+  <div class="wrap foot-grid">
+    <div>
+      <img src="img/logo.svg" alt="DriveWorks">
+      <p>Jong, hecht en hard groeiend autobedrijf in Maastricht. Echte autoliefhebbers, elke dag gedreven voor het beste resultaat.</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>WhatsApp <a href="https://wa.me/31624282842" target="_blank" rel="noopener">06 24 28 28 42</a><br>Telefoon <a href="tel:+31642130156">06 42 13 01 56</a><br><a href="mailto:sales@drive-works.nl">sales@drive-works.nl</a><br><a href="https://www.instagram.com/driveworks.nl/" target="_blank" rel="noopener">Instagram driveworks.nl</a></p>
+    </div>
+    <div>
+      <h4>Garage</h4>
+      <p>Postwagenstraat 8<br>6219 NP Maastricht<br>Werkplaats ma t/m vr 10.00 tot 18.00<br>Showroom op afspraak</p>
+      <p class="foot-kerst">Feestdagen: werkplaats gesloten van 24 december t/m 3 januari. Showroom 28 december t/m 1 januari alleen op afspraak.</p>
+    </div>
+  </div>
+  <p class="foot-note">Voorbeeldsite van IBE MOTION voor DriveWorks. De garage en de 3D-modellen zijn een impressie op basis van foto's; de foto's, prijzen en gegevens van de auto's komen van drive-works.nl en kunnen inmiddels gewijzigd zijn. De Porsche Taycan is gezien in de showroom en hoort niet bij het actuele aanbod.</p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Sluiten">×</button>
+  <button class="arrow arrow-prev" id="lbPrev" aria-label="Vorige foto"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <img id="lbImg" alt="">
+  <button class="arrow arrow-next" id="lbNext" aria-label="Volgende foto"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/site.js?v=1"></script>
+<script src="js/cars.js?v=1"></script>
+<script src="js/carbuilder.js?v=1"></script>
+<script src="js/drive.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script src="js/garage.js?v=1"></script>
+</body>
+</html>
